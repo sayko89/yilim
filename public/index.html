@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Yılım</title>
+<meta name="description" content="Vizyon panonu yıl boyunca takip ettiğin hedeflere çevir. Öğrenci ve çalışan kadınlar için planlayıcı.">
+<link rel="icon" href="icon.svg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light;--g1:#dfdcf8;--g2:#fbe3ea;--card:#ffffffb8;--solid:#fffafb;--ink:#3b2430;--soft:#735763;--hot:#8a1f43;--on:#fff;--line:#3b243022;--serif:"Cormorant Garamond",Georgia,serif}
+:root[data-look=puantiye]{--g1:#fbd9e3;--g2:#fff1ec;--hot:#a3163f}
+:root[data-look=ekose]{--g1:#fdf0c4;--g2:#fde2d6;--hot:#a82a1f;--ink:#40251b;--soft:#76574a}
+:root[data-look=gece]{color-scheme:dark;--g1:#241a35;--g2:#3a1a2b;--card:#ffffff14;--solid:#33202f;--ink:#fbeaf0;--soft:#d0b2c0;--hot:#ff9dbb;--on:#3a1022;--line:#ffffff26}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:linear-gradient(165deg,var(--g1),var(--g2) 70%) fixed;background-color:var(--g2);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:auto;padding:28px max(16px,3vw) 64px;display:grid;gap:36px}
+h1,h2{font-family:var(--serif);font-weight:500;line-height:1.05;margin:0}h1{font-size:clamp(38px,7vw,56px)}h2{font-size:30px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:99px;padding:8px 16px;background:var(--card);cursor:pointer}
+button.main{background:var(--hot);color:var(--on);font-weight:600}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+input:not([type=checkbox]),select,textarea{min-height:44px;width:100%;border:1px solid var(--line);border-radius:14px;padding:9px 13px;background:var(--solid)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px;margin-bottom:14px}
+.soft{color:var(--soft);font-size:15px;margin:4px 0 0}ul{list-style:none;margin:0;padding:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+#chips{margin-top:14px}#chips>*{font-size:14px}#chips span{background:var(--card);border-radius:99px;padding:8px 14px}
+#words{display:grid;grid-template-columns:1fr 1.7fr 1.7fr;gap:12px;margin-top:22px}
+#words label{background:var(--card);border-radius:20px;padding:14px 18px;font-size:14px;color:var(--soft)}
+#words textarea{display:block;border:0;background:none;padding:4px 0 0;min-height:62px;border-radius:4px;resize:none;color:var(--ink);font:500 22px/1.2 var(--serif)}#words #word{font-size:32px;font-style:italic}
+#words textarea::placeholder{color:var(--soft);opacity:.85}
+@media(max-width:640px){#words{grid-template-columns:1fr}#words textarea{min-height:52px}}
+</style>
+<header>
+<h1 id="hello">Merhaba</h1><p class="soft" id="date"></p>
+<div class="row" id="chips"><span id="streak">Seri: 0 gün</span><span id="sync" role="status">Bağlanıyor</span><button id="look">Tema: Leopar</button><button id="rename">Ayarlar</button><button id="account">Hesap</button></div>
+<div id="words">
+<label>Yılın kelimesi<textarea class="auto" id="word" rows="1" maxlength="30" placeholder="Denge, cesaret…"></textarea></label>
+<label>Bugünün niyeti<textarea class="auto" id="intent" rows="2" maxlength="140" placeholder="Bugün neyi seçiyorsun?"></textarea></label>
+<label>Bu yıl olmak istediğim kişi<textarea class="auto" id="self" rows="2" maxlength="140" placeholder="Sözünü kendine de tutan biri…"></textarea></label>
+</div>
+</header>
+
+<style>
+#now{display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:12px}
+#now>div{background:var(--card);border-radius:22px;padding:18px 20px}#now>div:nth-child(2){background:var(--hot);color:var(--on)}
+#now h3{margin:0 0 8px;font:600 22px/1.1 var(--serif)}#now p{margin:6px 0}
+#now>div:nth-child(2) :is(small,.done,button,p){color:var(--on)}#now>div:nth-child(2) input{accent-color:var(--on)}
+#now .due{display:flex;width:100%;gap:12px;justify-content:space-between;align-items:center;text-align:start;background:none;padding:4px 0;border-radius:6px}.left{font-weight:600;white-space:nowrap;color:var(--hot);flex:none}
+@media(max-width:760px){#now{grid-template-columns:1fr}}
+</style>
+<section><div class="head"><h2>Bugün</h2></div><div id="now"><div><h3 id="fixed">Sabit program</h3><div id="nclass"></div></div><div><h3>En önemli üç iş</h3><div id="ntop"></div></div><div><h3>Yaklaşan son tarihler</h3><div id="ndue"></div></div></div></section>
+
+<style>
+#board{position:relative;aspect-ratio:2/1;border-radius:26px;background:var(--card);overflow:hidden;container-type:inline-size;isolation:isolate}
+.pin{position:absolute;translate:-50% -50%;width:calc(var(--w)*1cqw);rotate:var(--r);padding:0;border-radius:4px;background:none;min-height:0;box-shadow:0 6px 18px #3b243033;user-select:none;-webkit-user-select:none}
+.pin img,.pin svg{display:block;width:100%;height:auto;border-radius:4px;pointer-events:none}
+.pin.fr{background:#fff;padding:1.1cqw 1.1cqw 4cqw}
+.pin.note{background:#fffaf2;color:#3b2430;padding:2.2cqw 2.4cqw;font:500 calc(var(--w)*.17cqw)/1.05 var(--serif);text-align:center;overflow-wrap:anywhere}
+.pin.sel{outline:3px solid var(--hot);outline-offset:3px;touch-action:none;cursor:grab}
+#tools{margin-top:12px}#tools button{font-size:15px;padding:8px 14px}
+@media(max-width:640px){#board{aspect-ratio:1/1}.pin{width:calc(var(--w)*1.55cqw)}.pin.note{font-size:calc(var(--w)*.26cqw)}}
+</style>
+<section>
+<div class="head"><div><h2>Vizyon panom</h2><p class="soft" id="bhint"></p></div></div>
+<div id="board"></div>
+<div class="row" id="tools"><button class="main" id="addpic">Fotoğraf ekle</button><button id="addnote">Not ekle</button><input type="file" id="picfile" accept="image/*" multiple hidden>
+<span class="row" id="edit" hidden><button class="main" data-a="scan">Hedefe çevir</button><button data-a="frame">Çerçeve</button><button data-a="big">Büyüt</button><button data-a="small">Küçült</button><button data-a="turn">Döndür</button><button data-a="front">Öne al</button><button data-a="del">Kaldır</button></span></div>
+</section>
+
+<style>
+#tracks{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;align-items:start}
+.tr{background:var(--card);border-radius:24px;overflow:hidden}.tr>img{display:block;width:100%;height:150px;object-fit:cover}.tr>div{padding:18px 20px}
+.tr h3{margin:0;font:600 26px/1.1 var(--serif);overflow-wrap:anywhere}.tr .big{font:500 46px/1 var(--serif);font-variant-numeric:lining-nums;margin:12px 0 0}.tr .big small{font:16px Figtree,sans-serif;color:var(--soft)}
+.tr p{margin:6px 0 12px}.bars{display:flex;gap:4px;align-items:end;height:58px;margin:14px 0}.bars span{flex:1;display:grid;align-content:end;height:100%;text-align:center;font-size:13px;line-height:1.3;color:var(--soft)}.bars i{display:block;background:var(--hot);border-radius:4px 4px 0 0;min-height:2px}.bars i.no{background:var(--line)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.wk button{padding:0;border-radius:12px;background:var(--solid);font-size:14px}.wk .on{background:var(--hot);color:var(--on)}
+.wish{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border-radius:18px;padding:10px 16px;margin-top:10px}
+@media(max-width:760px){#tracks{grid-template-columns:1fr}}
+</style>
+<section id="tsec"><div class="head"><div><h2>Yıl panom</h2><p class="soft">Vizyon panondaki isteklerin, yıl boyunca takip edeceğin hâliyle.</p></div><button id="tnew">Hedefi elle yaz</button></div><div id="tracks"></div><div id="wishes"></div></section>
+
+<style>
+#filters{margin-bottom:12px}#filters button{font-size:15px;padding:8px 14px}#filters .on{background:var(--hot);color:var(--on)}
+#apps{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.app{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;background:var(--card);border-radius:18px;padding:12px 16px}
+.app .open{background:none;padding:0;border-radius:6px;text-align:start;line-height:1.3}.app b{display:block;font-weight:600;overflow-wrap:anywhere}.app small{color:var(--soft);font-size:14px}
+.app select{width:auto;font-size:15px;border-radius:99px}.app .left{font-size:14px;grid-column:1/-1}.app.end{opacity:.7}
+#pform{display:grid;gap:12px}#pform label{font-size:14px;color:var(--soft)}#pform :is(input,select){color:var(--ink);font-size:16px}
+@media(max-width:760px){#apps{grid-template-columns:1fr}}
+</style>
+<section>
+<div class="head"><div><h2>Başvurular ve yarışmalar</h2><p class="soft">Ayrıntı ve son tarih için bir satıra dokun.</p></div><button class="main" id="padd">Başvuru ekle</button></div>
+<div class="row" id="filters"></div><div id="apps"></div><div class="row" style="margin-top:12px"><button id="pmore"></button></div>
+</section>
+
+<style>
+#daily{display:grid;grid-template-columns:auto 1fr;gap:12px 28px;align-items:center;background:var(--card);border-radius:26px;padding:22px 24px}
+#count{font:500 76px/1 var(--serif);font-variant-numeric:lining-nums}
+#habits button{background:var(--solid);border:1px solid var(--line)}#habits .on{background:var(--hot);color:var(--on)}
+#habits .x{padding:8px 12px}
+.add{display:flex;gap:8px;margin-top:12px}.add input{flex:1}
+@media(max-width:560px){#daily{grid-template-columns:1fr;padding:20px 18px}}
+</style>
+<section>
+<div class="head"><div><h2>Günün temelleri</h2><p class="soft">Her gün yapmak istediğin küçük şeyler, en fazla sekiz tane.</p></div><button id="hedit">Düzenle</button></div>
+<div id="daily"><div id="count">0/0</div><div><div class="row" id="habits"></div><form class="add" id="hform"><input id="htext" maxlength="40" placeholder="Yeni temel ekle" aria-label="Yeni temel"><button class="main">Ekle</button></form></div></div>
+</section>
+
+<style>
+#folders{display:grid;grid-template-columns:repeat(6,1fr);gap:18px 14px}
+#folders button{background:none;padding:0;border-radius:10px;text-align:center}
+#folders svg{display:block;width:100%;height:auto;filter:drop-shadow(0 5px 8px #3b243026);transition:translate .2s}#folders button:hover svg{translate:0 -4px}
+#folders b{display:block;font:600 21px/1.2 var(--serif);margin-top:8px}#folders small{font-size:14px;color:var(--soft)}
+@media(max-width:760px){#folders{grid-template-columns:repeat(3,1fr)}}
+</style>
+<section><div class="head"><div><h2>Klasörlerim</h2><p class="soft">Bir klasöre dokun, hedeflerini içine yaz.</p></div></div><div id="folders"></div></section>
+
+<style>
+#days{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#days>div{background:var(--card);border-radius:18px;padding:12px 10px;min-height:150px}#days .now{background:var(--solid);box-shadow:inset 0 0 0 2px var(--hot)}
+#days h3{margin:0 0 6px;font:600 20px/1.1 var(--serif)}#days h3 small{font:14px Figtree,sans-serif;color:var(--soft)}
+.task{display:flex;gap:8px;align-items:start;padding:6px 0;font-size:15px;line-height:1.3}
+.task label{display:flex;gap:9px;flex:1;cursor:pointer;overflow-wrap:anywhere;padding:4px 0}.task input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--hot)}
+.task small{display:block;color:var(--soft);font-size:13px}.task .done{text-decoration:line-through;color:var(--soft)}
+.task button{min-height:32px;width:32px;padding:0;background:none;color:var(--soft);font-size:20px;line-height:1;flex:none}
+#tform{display:grid;grid-template-columns:2fr 1fr 1fr auto auto;gap:8px;margin-bottom:14px;align-items:center}#tform label{display:flex;gap:8px;align-items:center;min-height:44px}#tform [type=checkbox]{width:20px;height:20px;accent-color:var(--hot)}
+@media(max-width:860px){#days{grid-template-columns:1fr}#days>div{min-height:0;padding:14px 16px}#tform{grid-template-columns:1fr 1fr}#ttext{grid-column:1/-1}}
+</style>
+<section>
+<div class="head"><div><h2>Bu hafta</h2><p class="soft" id="range"></p></div><div class="row"><button id="prev">Önceki</button><button id="today">Bugün</button><button id="next">Sonraki</button></div></div>
+<form id="tform"><input id="ttext" maxlength="120" placeholder="Ne yapılacak?" aria-label="Görev"><input type="date" id="tday" aria-label="Gün"><select id="tfolder" aria-label="Klasör"></select><label><input type="checkbox" id="trep">Her hafta</label><button class="main">Ekle</button></form>
+<div id="days"></div>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:26px;background:var(--solid);color:var(--ink);width:min(520px,calc(100vw - 32px));max-height:85vh;overflow:auto;padding:24px;box-shadow:0 20px 60px #0005}dialog::backdrop{background:#3b243066}
+dialog .task{font-size:16px;border-bottom:1px solid var(--line)}#fname{font:600 28px/1.1 var(--serif);border:0;padding:0;background:none;margin-bottom:6px}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--ink);color:var(--g2);border-radius:99px;padding:6px 8px 6px 20px;display:flex;gap:10px;align-items:center;min-height:52px;max-width:calc(100vw - 24px);z-index:9}#toast button{background:none;font-weight:600;text-decoration:underline;flex:none}
+</style>
+<dialog id="fdlg" aria-label="Klasör"><input class="auto" id="fname" maxlength="24" aria-label="Klasör adı"><p class="soft" id="fstat"></p><form class="add" id="gform"><input id="gtext" maxlength="140" placeholder="Hedef yaz" aria-label="Hedef"><button class="main">Ekle</button></form><ul id="goals"></ul><div class="row" style="margin-top:18px;justify-content:end"><button id="fclose">Kapat</button></div></dialog>
+<style>
+#sbody{display:grid;gap:12px}#sbody>img{width:100%;max-height:230px;object-fit:contain;border-radius:14px;background:var(--card)}#sbody p{margin:0}#sbody label{font-size:14px;color:var(--soft)}#sbody :is(input,select,textarea){color:var(--ink);font-size:16px}
+#sbody .opt{display:block;width:100%;text-align:start;border-radius:16px;border:1px solid var(--line);padding:11px 16px}#sbody .opt small{display:block;color:var(--soft);font-size:14px}
+#sbody progress{width:100%;accent-color:var(--hot)}#who{display:grid;gap:8px;border:0;padding:0;margin:14px 0}#who label{display:flex;gap:12px;align-items:center;min-height:48px;border:1px solid var(--line);border-radius:14px;padding:8px 14px}#who input{width:20px;height:20px;min-height:0;accent-color:var(--hot)}
+</style>
+<dialog id="sdlg" aria-label="Hedefini bul"><div id="sbody"></div></dialog>
+<dialog id="odlg" aria-labelledby="otitle"><form id="oform"><h2 id="otitle">Yılını birlikte kuralım</h2><p class="soft">Öğrenci ve çalışan kadınlar için bir yıl panosu. Klasörlerin seçimine göre hazırlanır.</p><label>Adın<input id="oname" maxlength="24" autocomplete="given-name"></label><fieldset id="who"><label><input type="radio" name="who" id="w1" value="ogrenci" checked>Öğrenciyim</label><label><input type="radio" name="who" id="w2" value="calisan">Çalışıyorum</label><label><input type="radio" name="who" id="w3" value="ikisi">Hem okuyor hem çalışıyorum</label></fieldset><button class="main" style="width:100%">Panomu aç</button></form></dialog>
+<dialog id="pdlg" aria-labelledby="ptitle"><form id="pform"><h2 id="ptitle">Başvuru</h2><label>Adı<input id="pname" maxlength="80"></label><label>Tür<select id="ptype"><option>Staj ve iş</option><option>Yarışma</option><option>Program</option></select></label><label>Durum<select id="pstage"></select></label><label>Son tarih<input type="date" id="pdue"></label><label>Not<input id="pnote" maxlength="160" placeholder="Sıradaki adım, bağlantı…"></label><div class="row" style="justify-content:end"><button type="button" id="pdel" style="margin-right:auto">Sil</button><button type="button" id="pcancel">Vazgeç</button><button class="main">Kaydet</button></div></form></dialog>
+<dialog id="adlg" aria-labelledby="alabel"><form id="aform"><label for="atext" id="alabel" style="font:600 26px var(--serif)"></label><input id="atext" maxlength="60" style="margin:12px 0"><div class="row" style="justify-content:end"><button type="button" id="acancel">Vazgeç</button><button class="main">Kaydet</button></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button>Geri al</button></div>
+
+<style>
+#gate{position:fixed;inset:0;z-index:8;overflow:auto;background:linear-gradient(165deg,var(--g1),var(--g2) 70%);display:grid;place-items:center;padding:28px max(16px,4vw)}
+#gate>div{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,5vw,64px);align-items:center;max-width:1040px;width:100%}#gate svg{width:100%;height:auto;display:block}
+#gate p{margin:14px 0;max-width:34em}#gform2{display:grid;gap:12px;margin-top:20px;max-width:420px}#gform2 .check{display:flex;gap:10px;align-items:start;font-size:15px}#gform2 .check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--hot)}#gate a,#acc a{color:var(--hot)}
+#acc h3{font:600 22px/1.1 var(--serif);margin:22px 0 4px}#acc p{margin:4px 0 10px}
+@media(max-width:760px){#gate>div{grid-template-columns:1fr}#gate svg{max-width:330px;margin:auto;order:-1}}
+</style>
+<div id="gate"><div id="gwait"><p class="soft" role="status">Panon açılıyor</p></div>
+<div id="glogin" hidden><div><h1>Vizyon panon bu yıl takip edilsin</h1><p>Bir fotoğraf ekle. Yılım ne istediğini anlamaya çalışsın, emin değilse sana sorsun, sonra onu her hafta ilerlettiğin bir hedefe çevirsin.</p>
+<form id="gform2"><label>E-posta adresin<input id="gmail" type="email" autocomplete="email" required maxlength="200"></label><label class="check"><input type="checkbox" id="gterms" required><span>18 yaşından büyüğüm ve <a href="gizlilik.html" target="_blank" rel="noopener">aydınlatma metnini</a> okudum.</span></label><button class="main" id="gsend">Giriş bağlantısı gönder</button><p class="soft" id="gmsg" role="status">Parola yok. Gelen bağlantıya dokunman yeterli.</p></form></div>
+<svg viewBox="0 0 400 340" role="img" aria-label="Kitap fotoğrafının 24 kitaplık bir hedefe dönüşmesi"><g transform="rotate(-5 120 130)"><rect x="24" y="24" width="190" height="214" rx="5" fill="#fff"/><rect x="36" y="36" width="166" height="160" fill="#f7b79c"/><rect y="158" x="36" width="166" height="38" fill="#7d3350"/><rect x="66" y="136" width="100" height="22" rx="3" fill="#a3164f"/><rect x="74" y="116" width="86" height="20" rx="3" fill="#f8dc83"/><rect x="62" y="98" width="96" height="18" rx="3" fill="#5b469e"/><path d="M168 134h20v16a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8Z" fill="#fff"/><path d="M174 126q-4-7 1-13M183 126q-4-7 1-13" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g><path d="M222 96q46 4 62 46m-15-10 16 13 7-20" fill="none" stroke="#8a1f43" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><g transform="rotate(2 270 240)"><rect x="164" y="162" width="216" height="152" rx="20" fill="#fffafb"/><g fill="#3b2430" font-family="Cormorant Garamond,Georgia,serif"><text x="184" y="194" font-size="22" font-weight="600">Yılda 24 kitap oku</text><text x="184" y="240" font-size="42">7</text><text x="208" y="240" font-size="18">/ 24 kitap</text></g><g fill="#8a1f43"><rect x="184" y="280" width="20" height="14" rx="3"/><rect x="210" y="266" width="20" height="28" rx="3"/><rect x="236" y="272" width="20" height="22" rx="3"/><rect x="262" y="258" width="20" height="36" rx="3"/></g><g fill="#3b2430" opacity=".14"><rect x="288" y="291" width="20" height="3"/><rect x="314" y="291" width="20" height="3"/><rect x="340" y="291" width="20" height="3"/></g></g></svg></div></div>
+<dialog id="acc" aria-labelledby="acct"><h2 id="acct">Hesabım</h2><p class="soft" id="amail"></p><h3>Fotoğraf tarama</h3><p id="aai"></p><button id="aaib"></button><h3>Verilerim</h3><p>Kayıtlarını dosya olarak indirebilirsin. <a href="gizlilik.html" target="_blank" rel="noopener">Aydınlatma metni</a></p><button id="aexp">Verilerimi indir</button><h3>Hesabı sil</h3><p>Bütün kayıtların ve fotoğrafların kalıcı silinir, geri alınamaz. Onaylamak için SİL yaz.</p><form class="add" id="adel"><input id="adelt" autocomplete="off" aria-label="Onay için SİL yaz"><button>Hesabımı sil</button></form><p id="amsg" role="status"></p><div class="row" style="justify-content:space-between;margin-top:18px"><button id="aout">Çıkış yap</button><button class="main" id="aclose">Kapat</button></div></dialog>
+<dialog id="ai" aria-labelledby="ait"><h2 id="ait">Fotoğrafını tarayalım mı?</h2><p>Hedefini anlamak için eklediğin fotoğraf ve hedef başlıkların, yurt dışındaki yapay zekâ sağlayıcısı Anthropic’e gönderilir. Başkalarının tanınabildiği veya özel fotoğrafları tarama.</p><p class="soft">Bu isteğe bağlı. Onaylamazsan hedeflerini kendin yazarsın; kararını Hesap bölümünden değiştirebilirsin.</p><div class="row" style="justify-content:end"><button id="aino">Onaylamıyorum</button><button class="main" id="aiyes">Onaylıyorum</button></div></dialog>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="backend.js"></script>
+<script src="main.js"></script>
+
+</body>
+</html>
