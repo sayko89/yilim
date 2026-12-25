@@ -28,10 +28,13 @@ Ocakta özenle hazırlanan vizyon panoları martta duvarda unutuluyor. Yılım b
 
 ## 📸 Bir fotoğraf, bir hedef
 
-| 1. Ekle, tanısın | 2. Emin değilse sorsun | 3. İlerledikçe işaretle | 4. Moduna göre giydir |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/gorsel/1-tani.gif" alt="Kitap fotoğrafı ekleniyor, uygulama Daha çok kitap oku hedefini öneriyor ve panoya çeviriyor" width="210"> | <img src="docs/gorsel/2-sor.gif" alt="Paris fotoğrafında uygulama gezmek mi yaşamak mı diye soruyor, yurt dışında okuma hedefi seçiliyor" width="210"> | <img src="docs/gorsel/3-takip.gif" alt="Kitap sayacı üçe çıkıyor, yurt dışı hedefinin iki adımı işaretleniyor" width="210"> | <img src="docs/gorsel/4-tema.gif" alt="Leopar, Puantiye, Ekose ve Gece temaları sırayla değişiyor" width="210"> |
-| "Daha çok kitap oku" mu? Evet, bu. | Paris'i gezmek mi, orada okumak mı? | Üç kitap bitti, iki adım tamam. | Leopar, Puantiye, Ekose, Gece |
+| 1. Ekle, tanısın | 2. Emin değilse sorsun |
+| :---: | :---: |
+| <img src="docs/gorsel/1-tani.gif" alt="Kitap fotoğrafı ekleniyor, uygulama Daha çok kitap oku hedefini öneriyor ve panoya çeviriyor" width="250"> | <img src="docs/gorsel/2-sor.gif" alt="Paris fotoğrafında uygulama gezmek mi yaşamak mı diye soruyor, yurt dışında okuma hedefi seçiliyor" width="250"> |
+| "Daha çok kitap oku" mu? Evet, bu. | Paris'i gezmek mi, orada okumak mı? |
+| **3. İlerledikçe işaretle** | **4. Moduna göre giydir** |
+| <img src="docs/gorsel/3-takip.gif" alt="Kitap sayacı üçe çıkıyor, yurt dışı hedefinin iki adımı işaretleniyor" width="250"> | <img src="docs/gorsel/4-tema.gif" alt="Leopar, Puantiye, Ekose ve Gece temaları sırayla değişiyor" width="250"> |
+| Üç kitap bitti, iki adım tamam. | Leopar, Puantiye, Ekose, Gece |
 
 <sub>GIF'ler uygulamanın kendisinden çekildi. Defne ve kayıtları örnek; tahminleri gerçekten model yaptı.</sub>
 
@@ -78,7 +81,7 @@ Model fotoğrafı 29 grupla karşılaştırır (kitap, şehir, spor, ev...). Ola
 
 ### Neden API yerine küçük bir model?
 
-İlk sürümde fotoğrafı Claude API'ye gönderiyorduk. Her tarama ücretliydi ve fotoğraf yurt dışına çıkıyordu. TinyCLIP (MIT lisansı) ikisini de çözdü. Karşılığında yalnızca önceden tanımladığımız grupları tanıyor; fotoğraftaki ince ayrıntıyı anlamıyor.
+İlk tasarımda fotoğrafı Claude API'ye gönderecektik. Her tarama ücretli olacak, fotoğraf da ayrı bir yapay zekâ servisine gidecekti. TinyCLIP (MIT lisansı) ikisini de çözdü. Karşılığında yalnızca önceden tanımladığımız grupları tanıyor; fotoğraftaki ince ayrıntıyı anlamıyor.
 
 Caltech-256 ve bir iç mekân veri setinden 886 fotoğrafla ölçtük:
 
