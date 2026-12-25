@@ -22,24 +22,15 @@ test('herkes yalnızca kendi kaydını görür ve değiştirir',async()=>{
   await as('authenticated',B,`insert into items(id,data) values('t1','{}')`);
   await no('authenticated',B,`update items set user_id='${A}',id='y'`,/row-level security/);
 });
-test('giriş yapmayan hiçbir şeye erişemez',async()=>{for(const t of['items','profiles','scan_usage','scan_limits','scan_totals'])await no('anon','',`select * from ${t}`,/permission denied/);await no('anon','','select use_scan()',/permission denied/)});
+test('giriş yapmayan hiçbir şeye erişemez',async()=>{for(const t of['items','profiles'])await no('anon','',`select * from ${t}`,/permission denied/);await no('anon','',`select accept_terms('1')`,/permission denied/)});
 test('çok büyük ya da bozuk kayıt reddedilir',async()=>{await no('authenticated',A,`insert into items(id,data) values('b',jsonb_build_object('a',repeat('x',40000)))`,/check/);await no('authenticated',A,`insert into items(id,data) values('a/b','{}')`,/check/)});
-test('onay olmadan tarama yok, onay elle yazılamaz',async()=>{
-  await no('authenticated',A,'select use_scan()',/no_consent/);await no('authenticated',A,'select set_ai_consent(true)',/no_profile/);
-  await no('authenticated',A,`insert into profiles(user_id,terms_version,ai_consent_at) values('${A}','1',now())`,/permission denied/);
-  await as('authenticated',A,`select accept_terms('1')`);await no('authenticated',A,'select use_scan()',/no_consent/);await as('authenticated',A,'select set_ai_consent(true)');
-  assert.equal((await as('authenticated',A,'select use_scan() n'))[0].n,19);
-});
-test('kişi ve site sınırı, iade yetkisi',async()=>{
-  for(let i=0;i<19;i++)await as('authenticated',A,'select use_scan()');await no('authenticated',A,'select use_scan()',/scan_limit/);
-  await no('authenticated',A,`select refund_scan('${A}')`,/permission denied/);await no('authenticated',A,'update scan_usage set used=0',/permission denied/);await no('authenticated',A,'update scan_limits set per_user=999',/permission denied/);
-  await as('service_role','',`select refund_scan('${A}')`);await as('authenticated',A,'select use_scan()');
-  await db.exec('update scan_limits set total=20');await as('authenticated',B,`select accept_terms('1')`);await as('authenticated',B,'select set_ai_consent(true)');await no('authenticated',B,'select use_scan()',/site_limit/);
-  await as('authenticated',A,'select set_ai_consent(false)');await no('authenticated',A,'select use_scan()',/no_consent/);
+test('aydınlatma kaydı elle yazılamaz',async()=>{
+  await no('authenticated',A,`insert into profiles(user_id,terms_version) values('${A}','1')`,/permission denied/);await as('authenticated',A,`select accept_terms('1')`);
+  assert.equal((await as('authenticated',A,'select * from profiles'))[0].terms_version,'1');assert.equal((await as('authenticated',B,'select * from profiles')).length,0);
 });
 test('fotoğraflar kişiye özel ve sınırlı',async()=>{
   await as('authenticated',A,`insert into storage.objects(bucket_id,name) values('pano','${A}/1.jpg')`);
   assert.equal((await as('authenticated',B,'select * from storage.objects')).length,0);await no('authenticated',B,`insert into storage.objects(bucket_id,name) values('pano','${A}/2.jpg')`,/row-level security/);
-  await db.exec(`insert into storage.objects(bucket_id,name) select 'pano','${A}/x'||g from generate_series(1,99) g`);await no('authenticated',A,`insert into storage.objects(bucket_id,name) values('pano','${A}/y.jpg')`,/row-level security/);
+  await db.exec(`insert into storage.objects(bucket_id,name) select 'pano','${A}/x'||g from generate_series(1,39) g`);await no('authenticated',A,`insert into storage.objects(bucket_id,name) values('pano','${A}/y.jpg')`,/row-level security/);
 });
-test('hesap silinince kayıtlar da gider',async()=>{await db.exec(`delete from auth.users where id='${A}'`);for(const t of['items','profiles','scan_usage'])assert.equal((await db.query(`select 1 from ${t} where user_id='${A}'`)).rows.length,0)});
+test('hesap silinince kayıtlar da gider',async()=>{await db.exec(`delete from auth.users where id='${A}'`);for(const t of['items','profiles'])assert.equal((await db.query(`select 1 from ${t} where user_id='${A}'`)).rows.length,0)});

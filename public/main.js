@@ -77,7 +77,7 @@ function drawBoard(){
   if(drag)return;
   const p=pins(),b=$('board');if(sel&&!items.has(sel))sel=null;
   $('edit').hidden=!sel;
-  $('bhint').textContent=!p.length?'Örnek bir pano. Fotoğraf ekleyince yapay zekâ ona bakar, hedefini anlamaya çalışır ve emin değilse sana sorar.':sel?'Seçili parçayı sürükleyebilir ya da aşağıdan düzenleyebilirsin.':'Taşımak ya da düzenlemek için bir parçaya dokun.';
+  $('bhint').textContent=!p.length?'Örnek bir pano. Fotoğraf ekleyince Yılım ona bakar, hedefini anlamaya çalışır ve emin değilse sana sorar.':sel?'Seçili parçayı sürükleyebilir ya da aşağıdan düzenleyebilirsin.':'Taşımak ya da düzenlemek için bir parçaya dokun.';
   if(!p.length){nodes.clear();if(!b.querySelector('.art'))b.replaceChildren(...art.map(a=>{const e=el('div',{className:'pin art'+(a.fr?' fr':'')+(a.n?' note':'')});a.n?e.textContent=a.n:e.innerHTML=a.s;place(e,a);return e}));return}
   b.querySelectorAll('.art').forEach(e=>e.remove());
   for(const[id,e]of nodes)if(!items.has(id)){e.remove();nodes.delete(id)}
@@ -100,10 +100,10 @@ $('edit').onclick=e=>{const a=e.target.dataset.a,q=items.get(sel);if(!a||!q)retu
   if(a==='del'){const id=sel;sel=null;remove(id,'Panodan kaldırıldı',q.a?()=>assets?.delete(q.a).catch(()=>{}):null)}
   else patch(sel,a==='frame'?{fr:!q.fr}:a==='big'?{w:Math.min(60,q.w*1.15)}:a==='small'?{w:Math.max(8,q.w/1.15)}:a==='turn'?{r:q.r>=20?-20:q.r+5}:{z:top_()})};
 $('addnote').onclick=()=>ask('Panoya not',"",60,v=>{const id=uid();if(!put(id,{k:'pin',text:v,w:22,...spot()}))return false;sel=id;drawBoard()});
-$('addpic').onclick=()=>{if(!ready)return toast('Veriler yükleniyor, birazdan tekrar dene.');if(!assets)return toast('Fotoğraf ekleme bu görünümde kapalı. Sayfayı yenile.');$('picfile').click()};
+$('addpic').onclick=()=>{if(!ready)return toast('Veriler yükleniyor, birazdan tekrar dene.');if(!assets)return toast('Fotoğraf ekleme bu görünümde kapalı. Sayfayı yenile.');if(pins().filter(p=>p.a).length>=40)return toast('Panoda en fazla 40 fotoğraf olabilir. Yer açmak için birini kaldır.');$('picfile').click()};
 $('picfile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';
   for(const f of fs){try{toast('Fotoğraf yükleniyor…');
-    const bm=await createImageBitmap(f),s=Math.min(1,1400/Math.max(bm.width,bm.height)),c=el('canvas',{width:Math.round(bm.width*s),height:Math.round(bm.height*s)});
+    const bm=await createImageBitmap(f),s=Math.min(1,1000/Math.max(bm.width,bm.height)),c=el('canvas',{width:Math.round(bm.width*s),height:Math.round(bm.height*s)});
     c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
     const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85)),up=await assets.upload(blob);
     sel=null;const id=uid();if(put(id,{k:'pin',a:up.id,fr:true,w:c.width>c.height?26:19,...spot()})){toast('Fotoğraf eklendi');queue.push({pin:id,blob});nextScan()}
@@ -116,7 +116,7 @@ const str=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
 function norm(g){const kind=kinds[g?.kind]?g.kind:'steps',title=str(g?.title,80);if(!title)return null;
   const n=Math.round(+g.target)||0;return{title,kind,target:kind==='habit'?Math.min(7,Math.max(1,n||3)):Math.min(1e7,Math.max(1,n||12)),unit:kind==='habit'?'gün':str(g.unit,20)||'kez',steps:kind==='steps'?(Array.isArray(g.steps)?g.steps:[]).map(x=>str(x,90)).filter(Boolean).slice(0,8):[]}}
 const sub=g=>g.kind==='count'?`Yıl sonuna kadar ${g.target.toLocaleString('tr-TR')} ${g.unit}`:g.kind==='habit'?`Haftada ${g.target} gün`:g.steps.length+' adım';
-const fails={rate_limited:'Şu an yoğunluk var. Biraz sonra tekrar deneyebilir ya da hedefi kendin yazabilirsin.',no_consent:'Fotoğraf taramayı açmadın. Sorun değil, hedefini kendin yazabilirsin.',scan_limit:'Bu ayki tarama hakkın doldu. Hedefini kendin yazabilirsin.',site_limit:'Bu ayki taramalar doldu. Hedefini kendin yazabilirsin.',image_rejected:'Bu fotoğraf taranamadı. Hedefini kendin yazabilirsin.'};
+const fails={rate_limited:'Şu an yoğunluk var. Biraz sonra tekrar deneyebilir ya da hedefi kendin yazabilirsin.',no_consent:'Fotoğraf taramayı açmadın. Sorun değil, hedefini kendin yazabilirsin.',upstream_error:'Tarama çalışmadı. Bağlantını kontrol edip fotoğrafa dokunarak yeniden dene ya da hedefini kendin yaz.',image_rejected:'Bu fotoğraf taranamadı. Hedefini kendin yazabilirsin.'};
 const say=t=>el('p',{textContent:t}),title=t=>el('h2',{textContent:t}),btn=(t,f,c='')=>el('button',{type:'button',className:c,textContent:t,onclick:f}),row=(...b)=>el('div',{className:'row',style:'justify-content:end'},...b);
 let job=null;
 function show(...k){$('sbody').replaceChildren(...job?.url?[el('img',{src:job.url,alt:'Eklediğin fotoğraf'})]:[],...k);if(!$('sdlg').open)$('sdlg').showModal()}
@@ -125,7 +125,7 @@ $('sdlg').addEventListener('cancel',e=>{e.preventDefault();finish()});
 function nextScan(){if(scanning||!queue.length)return;scanning=true;const q=queue.shift();job={...q,url:q.blob?URL.createObjectURL(q.blob):null};look()}
 async function look(text){
   const mine=job,c=ctl=new AbortController();
-  show(title(text?'Hedefini hazırlıyorum':'Fotoğrafına bakıyorum'),say(job.blob&&!text?'Fotoğraf yalnızca hedefini anlamak için kullanılır.':'Birkaç saniye sürebilir.'),el('progress'),row(btn('Kendim yazayım',()=>{c.abort();form()}),btn('Vazgeç',finish)));
+  show(title(text?'Hedefini hazırlıyorum':'Fotoğrafına bakıyorum'),say(job.blob&&!text?'Tarama bu cihazda yapılıyor. İlk seferde tarayıcı araç indiği için biraz sürebilir.':'Birkaç saniye sürebilir.'),el('progress'),row(btn('Kendim yazayım',()=>{c.abort();form()}),btn('Vazgeç',finish)));
   const s=await samp;if(job!==mine||c.signal.aborted)return;
   if(!s)return form(null,'Fotoğraf tarama bu görünümde kapalı. Hedefini kendin yazabilirsin.');
   try{

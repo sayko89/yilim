@@ -1,5 +1,3 @@
 # Oturum denetimini fonksiyonların içinde yapıyoruz (auth/v1/user ile).
-[functions.scan]
-verify_jwt = false
 [functions.delete-account]
 verify_jwt = false
