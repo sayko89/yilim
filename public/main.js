@@ -63,12 +63,8 @@ function streak(){const h=all('habit').map(x=>x.id),ok=d=>{const c=dayDoc(iso(d)
 
 /* ---- vizyon panosu ---- */
 const art=[
- {x:15,y:42,w:22,r:-4,fr:1,s:'<svg viewBox="0 0 120 140"><rect width="120" height="140" fill="#f7b79c"/><circle cx="78" cy="52" r="19" fill="#fff0cf"/><path d="M0 92Q30 60 58 86T120 74V140H0Z" fill="#c76f7d"/><path d="M0 112Q40 88 74 108T120 100V140H0Z" fill="#7d3350"/></svg>'},
- {x:40,y:32,w:26,r:3,s:'<svg viewBox="0 0 160 110"><rect width="160" height="110" fill="#2c2850"/><g fill="#fff3c9"><circle cx="24" cy="18" r="1.6"/><circle cx="60" cy="30" r="1.2"/><circle cx="132" cy="20" r="1.8"/><circle cx="110" cy="42" r="1.1"/></g><path d="M0 84Q50 52 92 62T160 80V110H0Z" fill="#4b3f78"/><path d="M89 62l2-34h1l1-14h1l1 14h1l2 34Z" fill="#f3b8cb"/><ellipse cx="93.500" cy="33" rx="8" ry="4" fill="#ffdfe8"/><path d="M0 92h12V80h14v10h12V76h16v14h18v-8h14v10h20V80h16v10h14V78h12v12h12v20H0Z" fill="#1b1836"/><g fill="#ffd98a"><path d="M15 84h3v3h-3zM42 82h3v3h-3zM48 88h3v3h-3zM112 85h3v3h-3zM138 83h3v3h-3zM80 87h3v3h-3z"/></g></svg>'},
- {x:49,y:75,w:21,r:-2,n:String(YEAR)},
- {x:69,y:42,w:20,r:-3,fr:1,s:'<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#e9d7f0"/><rect y="82" width="120" height="38" fill="#b98a72"/><rect x="28" y="38" width="62" height="42" rx="4" fill="#5b4a63"/><rect x="33" y="43" width="52" height="32" fill="#fbe3ea"/><path d="M22 82h74l5 6H17Z" fill="#8d7a96"/><path d="M39 52h22M39 58h34M39 64h16" stroke="#a3163f" stroke-width="3"/><path d="M99 70h13v14a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5Z" fill="#fff"/><path d="M103 64q-3-5 1-9M109 64q-3-5 1-9" stroke="#fff" stroke-width="2" fill="none"/></svg>'},
- {x:88,y:63,w:19,r:5,s:'<svg viewBox="0 0 110 150"><rect width="110" height="150" fill="#f6cf6d"/><path d="M0 104H110V150H0Z" fill="#a82a1f"/><path d="M36 74h38l-6 44H42Z" fill="#fff7ee"/><g stroke="#56753f" stroke-width="3" fill="none"><path d="M50 76Q46 54 36 42M55 76V34M60 76Q66 56 76 46"/></g><g fill="#d6456f"><circle cx="35" cy="38" r="11"/><circle cx="77" cy="42" r="11"/></g><circle cx="55" cy="27" r="13" fill="#8a1f43"/><g fill="#ffdce6"><circle cx="35" cy="38" r="4"/><circle cx="77" cy="42" r="4"/><circle cx="55" cy="27" r="4.500"/></g></svg>'},
- {x:20,y:84,w:17,r:4,n:'Bu yıl benim'}];
+ {x:13,y:40,w:19,r:-5,fr:1,p:'cicek'},{x:35,y:33,w:23,r:3,p:'calisma'},{x:59,y:42,w:17,r:-3,fr:1,p:'paris'},{x:84,y:34,w:24,r:4,p:'kahve'},
+ {x:29,y:76,w:21,r:-2,p:'doga'},{x:79,y:76,w:20,r:-4,fr:1,p:'kitap'},{x:53,y:84,w:15,r:3,n:String(YEAR)}];
 let sel=null,drag=null;
 const place=(e,p)=>{e.style.cssText=`left:${p.x}%;top:${p.y}%;--w:${p.w};--r:${p.r}deg`};
 const pins=()=>all('pin').sort((a,b)=>a.z-b.z);
@@ -78,7 +74,7 @@ function drawBoard(){
   const p=pins(),b=$('board');if(sel&&!items.has(sel))sel=null;
   $('edit').hidden=!sel;
   $('bhint').textContent=!p.length?'Örnek bir pano. Fotoğraf ekleyince Yılım ona bakar, hedefini anlamaya çalışır ve emin değilse sana sorar.':sel?'Seçili parçayı sürükleyebilir ya da aşağıdan düzenleyebilirsin.':'Taşımak ya da düzenlemek için bir parçaya dokun.';
-  if(!p.length){nodes.clear();if(!b.querySelector('.art'))b.replaceChildren(...art.map(a=>{const e=el('div',{className:'pin art'+(a.fr?' fr':'')+(a.n?' note':'')});a.n?e.textContent=a.n:e.innerHTML=a.s;place(e,a);return e}));return}
+  if(!p.length){nodes.clear();if(!b.querySelector('.art'))b.replaceChildren(...art.map(a=>{const e=el('div',{className:'pin art'+(a.fr?' fr':'')+(a.n?' note':'')});a.n?e.textContent=a.n:e.append(el('img',{src:'ornek/'+a.p+'.jpg',alt:''}));place(e,a);return e}));return}
   b.querySelectorAll('.art').forEach(e=>e.remove());
   for(const[id,e]of nodes)if(!items.has(id)){e.remove();nodes.delete(id)}
   p.forEach((q,i)=>{let e=nodes.get(q.id);

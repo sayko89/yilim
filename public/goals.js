@@ -44,7 +44,10 @@ function fromPhoto(p) {
   if (!top.length || p.none > .5) return { ...none, question: 'Bunu tanıyamadım. Bu fotoğraf senin için neyi anlatıyor?' };
   const [k, v] = top[0], g = groups[k];
   if (v >= .8) return { sure: g.goals.length > 1 ? .5 : v, seen: g.seen, question: g.ask || '', goals: g.goals };
-  return { sure: v / 2, seen: '', question: 'Hangisine daha yakın?', goals: top.map(([x]) => groups[x].goals[0]) };
+  // Olasılığı çok düşük grupları seçenek diye gösterme.
+  const near = top.filter(([, x]) => x >= .05);
+  if (near.length < 2) return { sure: v / 2, seen: '', question: g.ask || 'Bunu mu anlatıyor?', goals: g.goals };
+  return { sure: v / 2, seen: '', question: 'Hangisine daha yakın?', goals: near.map(([x]) => groups[x].goals[0]) };
 }
 
 // "haftada 3 gün koşu", "24 kitap okumak istiyorum", "5.000 lira biriktir" gibi cümleler
