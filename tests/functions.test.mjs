@@ -1,5 +1,5 @@
 import { test } from 'node:test';import assert from 'node:assert/strict';
-const E={SUPABASE_URL:'https://p.supabase.co',SUPABASE_PUBLISHABLE_KEYS:'{"default":"pub"}',SUPABASE_SECRET_KEYS:'{"default":"sec"}',SITE_URL:'https://site'};let H;
+const E={SUPABASE_URL:'https://p.supabase.co',SUPABASE_PUBLISHABLE_KEYS:'{"default":"pub"}',SUPABASE_SECRET_KEYS:'{"default":"sec"}'};let H;
 globalThis.Deno={env:{get:k=>E[k]},serve:h=>{H=h}};
 let calls=[],R={};globalThis.fetch=async(u,o={})=>{calls.push([String(u),o]);for(const[k,f]of Object.entries(R))if(String(u).includes(k)){const x=typeof f==='function'?f(o):f;return new Response(JSON.stringify(x[1]),{status:x[0]})}throw Error('beklenmeyen '+u)};
 await import('../supabase/functions/delete-account/index.ts');const del=H;

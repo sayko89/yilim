@@ -38,21 +38,20 @@ Grupların cümlelerini bu veri setlerindeki sınıfları bilerek yazdık, bu y�
     npm test
     npm run dev
 
-`public/config.js` içine Supabase adresini ve publishable anahtarı yaz. Bu ikisi gizli değildir.
+`public/config.js` içinde Supabase adresi ve publishable anahtar var. Bu ikisi gizli değildir.
 
 ## Yayına alma
 
-    npx supabase link --project-ref PROJE
+    npx supabase link --project-ref oimubocbptjazhlrvfwt
     npx supabase db push
-    npx supabase secrets set SITE_URL=https://site-adresi
     npx supabase functions deploy delete-account
 
 Supabase'de Authentication > URL Configuration altına site adresi eklenmeli. Depo Vercel'e bağlanınca ayarlar `vercel.json` dosyasından gelir.
 
 ## Bilinen eksikler
 
-- Gerçek Supabase projesinde henüz denenmedi. Testler yerel veritabanı ve sahte sunucuyla çalışıyor.
+- Supabase projesi kuruldu ama giriş ve kayıt akışı gerçek kullanıcıyla henüz denenmedi. Testler yerel veritabanı ve sahte sunucuyla çalışıyor.
 - Model yalnızca bilgisayardaki Chromium'da denendi, telefonlarda ve Safari'de denenmedi.
 - Supabase'in hazır e-posta servisi az e-posta gönderiyor. Çok kullanıcı gelmeden Google girişi açılmalı (`config.js` içinde `google: true`).
-- Supabase ücretsiz planda proje bir hafta kullanılmazsa duraklıyor. Fotoğraf alanı 1 GB, bu yüzden kişi başı 40 fotoğraf sınırı var.
+- Supabase ücretsiz planda proje bir hafta kullanılmazsa duraklıyor. Fotoğraf alanı 1 GB, bu yüzden fotoğraflar 800 piksele küçültülüyor ve kişi başı sınır 20.
 - `gizlilik.html` taslak. Sarı alanlar doldurulmalı ve bir hukukçu bakmalı.

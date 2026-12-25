@@ -5,7 +5,7 @@
 create table public.items (
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   id text not null check (id ~ '^[A-Za-z0-9_-]{1,64}$'),
-  data jsonb not null check (jsonb_typeof(data) = 'object' and octet_length(data::text) <= 32768),
+  data jsonb not null check (jsonb_typeof(data) = 'object' and octet_length(data::text) <= 16384),
   updated_at timestamptz not null default now(),
   primary key (user_id, id)
 );
@@ -18,7 +18,7 @@ create policy "kendi kaydini siler" on public.items for delete to authenticated 
 create function public.items_guard() returns trigger language plpgsql set search_path = '' as $$
 begin
   new.updated_at := now();
-  if tg_op = 'INSERT' and (select count(*) from public.items where user_id = new.user_id) >= 5000 then
+  if tg_op = 'INSERT' and (select count(*) from public.items where user_id = new.user_id) >= 1000 then
     raise exception 'item_limit';
   end if;
   return new;
@@ -43,9 +43,9 @@ end $$;
 
 -- Fotoğraflar: kapalı depo. Yol "<kullanıcı id>/<dosya>" biçimindedir.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('pano', 'pano', false, 1048576, array['image/jpeg']);
+values ('pano', 'pano', false, 409600, array['image/jpeg']);
 create function public.photo_room() returns boolean language sql stable security definer set search_path = '' as $$
-  select count(*) < 40 from storage.objects where bucket_id = 'pano' and (storage.foldername(name))[1] = auth.uid()::text;
+  select count(*) < 20 from storage.objects where bucket_id = 'pano' and (storage.foldername(name))[1] = auth.uid()::text;
 $$;
 create policy "pano okur" on storage.objects for select to authenticated
   using (bucket_id = 'pano' and (storage.foldername(name))[1] = (select auth.uid()::text));

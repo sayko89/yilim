@@ -13,11 +13,11 @@ export const adminHeaders = (): Record<string, string> => {
   return { apikey: k, "content-type": "application/json", ...(k.startsWith("eyJ") ? { authorization: `Bearer ${k}` } : {}) };
 };
 
+// Her yerden çağrılabilir; kimlik çerezle değil, Authorization başlığıyla gelir.
 const cors = () => ({
-  "access-control-allow-origin": env("SITE_URL"),
+  "access-control-allow-origin": "*",
   "access-control-allow-headers": "authorization, apikey, content-type, x-client-info",
   "access-control-allow-methods": "POST, OPTIONS",
-  vary: "Origin",
 });
 export const reply = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...cors() } });

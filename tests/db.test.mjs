@@ -9,7 +9,7 @@ create function storage.foldername(name text) returns text[] language sql immuta
 grant usage on schema auth,storage,public to anon,authenticated,service_role;grant all on storage.objects to anon,authenticated;grant all on all sequences in schema storage to anon,authenticated;
 alter default privileges in schema public grant all on tables to anon,authenticated,service_role;alter default privileges in schema public grant all on functions to anon,authenticated,service_role;
 insert into auth.users values('${A}'),('${B}');`);
-await db.exec(readFileSync(new URL('../supabase/migrations/20261225000000_yilim.sql',import.meta.url),'utf8'));
+await db.exec(readFileSync(new URL('../supabase/migrations/20261225174524_yilim.sql',import.meta.url),'utf8'));
 async function as(role,uid,sql){await db.exec(`reset role;select set_config('test.uid','${uid||''}',false);set role ${role}`);try{return (await db.query(sql)).rows}finally{await db.exec('reset role')}}
 const no=(role,uid,sql,m)=>assert.rejects(as(role,uid,sql),m);
 test('herkes yalnızca kendi kaydını görür ve değiştirir',async()=>{
@@ -31,6 +31,6 @@ test('aydınlatma kaydı elle yazılamaz',async()=>{
 test('fotoğraflar kişiye özel ve sınırlı',async()=>{
   await as('authenticated',A,`insert into storage.objects(bucket_id,name) values('pano','${A}/1.jpg')`);
   assert.equal((await as('authenticated',B,'select * from storage.objects')).length,0);await no('authenticated',B,`insert into storage.objects(bucket_id,name) values('pano','${A}/2.jpg')`,/row-level security/);
-  await db.exec(`insert into storage.objects(bucket_id,name) select 'pano','${A}/x'||g from generate_series(1,39) g`);await no('authenticated',A,`insert into storage.objects(bucket_id,name) values('pano','${A}/y.jpg')`,/row-level security/);
+  await db.exec(`insert into storage.objects(bucket_id,name) select 'pano','${A}/x'||g from generate_series(1,19) g`);await no('authenticated',A,`insert into storage.objects(bucket_id,name) values('pano','${A}/y.jpg')`,/row-level security/);
 });
 test('hesap silinince kayıtlar da gider',async()=>{await db.exec(`delete from auth.users where id='${A}'`);for(const t of['items','profiles'])assert.equal((await db.query(`select 1 from ${t} where user_id='${A}'`)).rows.length,0)});

@@ -100,12 +100,12 @@ $('edit').onclick=e=>{const a=e.target.dataset.a,q=items.get(sel);if(!a||!q)retu
   if(a==='del'){const id=sel;sel=null;remove(id,'Panodan kaldırıldı',q.a?()=>assets?.delete(q.a).catch(()=>{}):null)}
   else patch(sel,a==='frame'?{fr:!q.fr}:a==='big'?{w:Math.min(60,q.w*1.15)}:a==='small'?{w:Math.max(8,q.w/1.15)}:a==='turn'?{r:q.r>=20?-20:q.r+5}:{z:top_()})};
 $('addnote').onclick=()=>ask('Panoya not',"",60,v=>{const id=uid();if(!put(id,{k:'pin',text:v,w:22,...spot()}))return false;sel=id;drawBoard()});
-$('addpic').onclick=()=>{if(!ready)return toast('Veriler yükleniyor, birazdan tekrar dene.');if(!assets)return toast('Fotoğraf ekleme bu görünümde kapalı. Sayfayı yenile.');if(pins().filter(p=>p.a).length>=40)return toast('Panoda en fazla 40 fotoğraf olabilir. Yer açmak için birini kaldır.');$('picfile').click()};
+$('addpic').onclick=()=>{if(!ready)return toast('Veriler yükleniyor, birazdan tekrar dene.');if(!assets)return toast('Fotoğraf ekleme bu görünümde kapalı. Sayfayı yenile.');if(pins().filter(p=>p.a).length>=20)return toast('Panoda en fazla 20 fotoğraf olabilir. Yer açmak için birini kaldır.');$('picfile').click()};
 $('picfile').onchange=async e=>{const fs=[...e.target.files];e.target.value='';
   for(const f of fs){try{toast('Fotoğraf yükleniyor…');
-    const bm=await createImageBitmap(f),s=Math.min(1,1000/Math.max(bm.width,bm.height)),c=el('canvas',{width:Math.round(bm.width*s),height:Math.round(bm.height*s)});
+    const bm=await createImageBitmap(f),s=Math.min(1,800/Math.max(bm.width,bm.height)),c=el('canvas',{width:Math.round(bm.width*s),height:Math.round(bm.height*s)});
     c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
-    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85)),up=await assets.upload(blob);
+    const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.75)),up=await assets.upload(blob);
     sel=null;const id=uid();if(put(id,{k:'pin',a:up.id,fr:true,w:c.width>c.height?26:19,...spot()})){toast('Fotoğraf eklendi');queue.push({pin:id,blob});nextScan()}
   }catch{toast('Bu fotoğraf yüklenemedi. JPEG ya da PNG olarak dene.')}}};
 
