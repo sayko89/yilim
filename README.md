@@ -15,7 +15,7 @@ Vizyon panosuna eklenen fotoğraftan hedefi tahmin eden, emin değilse soran ve 
 
 1. Tarayıcı fotoğrafı küçültüp kişinin kapalı klasörüne yükler (`<kullanıcı id>/<dosya>.jpg`). Panoyu başka cihazda da görmek için bu gerekli.
 2. İlk seferde yaklaşık 55 MB'lık tarama aracı iner, sonra cihazda saklanır.
-3. Model fotoğrafı 28 grupla karşılaştırır (kitap, şehir, spor, ev...). Tarama için fotoğraf hiçbir yere gitmez.
+3. Model fotoğrafı 29 grupla karşılaştırır (kitap, şehir, spor, ev...). Tarama için fotoğraf hiçbir yere gitmez.
 4. Olasılık 0,8 ve üstündeyse ve grubun tek anlamı varsa hedefi önerir. Değilse soru sorup seçenek gösterir.
 5. Onaylanan hedef `items` tablosuna yazılır. RLS herkese yalnızca kendi satırlarını verir.
 
